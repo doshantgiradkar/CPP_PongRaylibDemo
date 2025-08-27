@@ -1,10 +1,10 @@
 project('rayl_game', 'cpp', version: '0.0.1', license: 'MIT')
 
-game_sources = [
-  'src/game/main.cpp',
-]
+raylib_dep = dependency('raylib')
 
-raylib_dep = dependency('raylib', fallback: ['raylib', 'raylib_dep'])
+if get_option('debug')
+  add_project_arguments('-DDEBUG_MODE', language: 'cpp')
+endif
 
 executable(
   'test_game',
