@@ -43,3 +43,6 @@
 # build directory
 build
 builddir
+
+# Cache
+.cache
