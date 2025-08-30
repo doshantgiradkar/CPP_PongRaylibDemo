@@ -1,65 +1,109 @@
 #include <raylib.h> // Your game logic can use Raylib functions freely
 #include <cstdlib>
 
-#define NAME "My first raylib... game... i guess..."
+#define NAME "My second raylib... game... i guess..."
 #define WIDTH 800
-#define HEIGHT 800
-#define FPS 60
+#define HEIGHT 450
+
+class Ball {
+public:
+    float x , y;
+    int speed_x, speed_y;
+    int radius;
+
+    Ball() : x{static_cast<float>(WIDTH)/2}, y{static_cast<float>(HEIGHT)/2}, speed_x{5}, speed_y{5}, radius{12} {}
+
+    void Draw() {
+        DrawCircle(x, y, radius, WHITE);
+    }
+
+    Vector2 getPos() {
+        return {x, y};
+    }
+
+    void update() {
+        x += speed_x;
+        y += speed_y;
+
+        if(y + radius >= HEIGHT || y - radius <= 0) {
+            speed_y *= -1;
+        }
+
+        if(x + radius >= WIDTH || x - radius <= 0) {
+            speed_x *= -1;
+        }
+    }
+};
+
+class Paddle {
+public:
+    float x, y;
+    float width, height;
+
+    Paddle() : width{20}, height{96} {}
+
+    void setPos(int posX, int posY) {
+        x = posX;
+        y = posY;
+    }
+
+    void Draw() {
+        DrawRectangle(x, y, width, height, WHITE);
+    }
+
+    void update() {
+        y += 10 * (IsKeyDown(KEY_DOWN) - IsKeyDown(KEY_UP));
+        if(y > HEIGHT - height - 8) {
+            y = HEIGHT - height - 8;
+        } else if(y <= 8) {
+            y = 8;
+        }
+    }
+
+    void updateEnemy(int ballY) {
+        y = ballY;
+        if(y > HEIGHT - height - 8) {
+            y = HEIGHT - height - 8;
+        } else if(y <= 8) {
+            y = 8;
+        }
+    }
+};
 
 int main() {
+    const int FPS {60};
+    InitWindow(WIDTH, HEIGHT, NAME);
+    SetTargetFPS(FPS);
 
-	InitWindow(WIDTH, HEIGHT, NAME);
-	SetTargetFPS(FPS);
+    Ball ball{};
+    Paddle player{};
+    Paddle enemy{};
+    player.setPos(WIDTH - player.width - 8, (HEIGHT - player.height) / 2);
+    enemy.setPos(8, (HEIGHT - enemy.height) / 2);
 
-	int posX {WIDTH/2};
-	int posY {HEIGHT/2};
-	int RADIUS {20};
-	while (!WindowShouldClose()) {
-		int tempX_A {WIDTH + posX};
-		int tempX_D {posX - WIDTH};
-		int tempY_W {HEIGHT + posY};
-		int tempY_S {posY - HEIGHT};
-		
-		// 1. Event Handling
-		if(IsKeyDown(KEY_D)) {
-			if(posX >= WIDTH + RADIUS) posX = tempX_D;
-			posX += 3;
-		}
-		if(IsKeyDown(KEY_A)) {
-			if(posX <= -RADIUS) posX = tempX_A;
-			posX -= 3;
-		}
-		if(IsKeyDown(KEY_W)) {
-			if(posY <= -RADIUS) posY = tempY_W;
-			posY -= 3;
-		}
-		if(IsKeyDown(KEY_S)) {
-			if(posY >= HEIGHT + RADIUS) posY = tempY_S;
-			posY += 3;
-		}
+    // Game loop
+    while (!WindowShouldClose()) {
+        BeginDrawing();
+        
+        // Input Read
+        player.update();
+        ball.update();
+        enemy.updateEnemy(ball.y);
+        // Checking Collision
+        if(CheckCollisionCircleRec(Vector2{ball.x, ball.y}, ball.radius, Rectangle{player.x, player.y, player.width, player.height})
+            || CheckCollisionCircleRec(Vector2{ball.x, ball.y}, ball.radius, Rectangle{enemy.x, enemy.y, enemy.width, enemy.height})) {
+            ball.speed_x *= -1;
+        }
 
-		// 3. Drawing
-		BeginDrawing();
-			ClearBackground(GRAY);
+        // Draw
+        ClearBackground(BLACK);
+        DrawLine((WIDTH + WIDTH % 2) / 2, 0, (WIDTH + WIDTH % 2) / 2, HEIGHT, GRAY);
+        ball.Draw();
+        enemy.Draw();
+        player.Draw();
+        EndDrawing();
+    }
 
-			if(posX <= RADIUS) 
-				if(posY <= RADIUS) DrawCircle(tempX_A, tempY_W, RADIUS,{255,255,255,255});
-				else if(posY >= HEIGHT - RADIUS) DrawCircle(tempX_A, tempY_S, RADIUS,{255,255,255,255});
-				else DrawCircle(tempX_A, posY, RADIUS,{255,255,255,255});
-
-			else if(posX >= WIDTH - RADIUS)
-				if(posY <= RADIUS) DrawCircle(tempX_D, tempY_W, RADIUS,{255,255,255,255});
-				else if(posY >= HEIGHT - RADIUS) DrawCircle(tempX_D, tempY_S, RADIUS,{255,255,255,255});
-				else DrawCircle(tempX_D, posY, RADIUS,{255,255,255,255});
-
-			else if (posY <= RADIUS) DrawCircle(posX, tempY_W, RADIUS,{255,255,255,255});
-			else if(posY >= HEIGHT - RADIUS) DrawCircle(posX, tempY_S, RADIUS,{255,255,255,255});
-
-			DrawCircle(posX, posY, RADIUS, {255,255,255,255});	
-		EndDrawing();
-	}
-
-	CloseWindow();
-	
-	return EXIT_SUCCESS;
+    CloseWindow();
+    return EXIT_SUCCESS;
 }
