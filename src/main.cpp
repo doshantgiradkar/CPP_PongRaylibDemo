@@ -1,5 +1,6 @@
 #include <raylib.h> // Your game logic can use Raylib functions freely
 #include <cstdlib>
+#include <string>
 
 #define NAME "My second raylib... game... i guess..."
 #define WIDTH 800
@@ -28,10 +29,11 @@ public:
         if(y + radius >= HEIGHT || y - radius <= 0) {
             speed_y *= -1;
         }
+    }
 
-        if(x + radius >= WIDTH || x - radius <= 0) {
-            speed_x *= -1;
-        }
+    void reset() {
+        x = WIDTH/2;
+        y = HEIGHT/2;
     }
 };
 
@@ -39,17 +41,18 @@ class Paddle {
 public:
     float x, y;
     float width, height;
+    int score{};
 
-    Paddle() : width{20}, height{96} {}
+    Paddle() : x{0}, y{0}, width{20}, height{96}, score{0} {}
+
+
 
     void setPos(int posX, int posY) {
         x = posX;
         y = posY;
     }
 
-    void Draw() {
-        DrawRectangle(x, y, width, height, WHITE);
-    }
+    void Draw() { DrawRectangle(x, y, width, height, WHITE); }
 
     void update() {
         y += 10 * (IsKeyDown(KEY_DOWN) - IsKeyDown(KEY_UP));
@@ -58,6 +61,11 @@ public:
         } else if(y <= 8) {
             y = 8;
         }
+
+    }
+
+    void increment() {
+        score++;
     }
 
     void updateEnemy(int ballY) {
@@ -85,6 +93,15 @@ int main() {
     while (!WindowShouldClose()) {
         BeginDrawing();
         
+        if(ball.x >= WIDTH) {
+            ball.reset();
+            enemy.increment();
+        } 
+        else if(ball.x <= 0) {
+            ball.reset();
+            player.increment();
+        }
+
         // Input Read
         player.update();
         ball.update();
@@ -97,7 +114,10 @@ int main() {
 
         // Draw
         ClearBackground(BLACK);
-        DrawLine((WIDTH + WIDTH % 2) / 2, 0, (WIDTH + WIDTH % 2) / 2, HEIGHT, GRAY);
+        
+        DrawText(TextFormat("%d", enemy.score), 0.25 * WIDTH, 20, 25, LIGHTGRAY);
+        DrawText(TextFormat("%d", player.score), 0.75 * WIDTH, 20, 25, LIGHTGRAY);
+        DrawLine((WIDTH + (WIDTH % 2)) / 2, 0, (WIDTH + (WIDTH % 2)) / 2, HEIGHT, GRAY);
         ball.Draw();
         enemy.Draw();
         player.Draw();
