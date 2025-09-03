@@ -9,6 +9,5 @@ endif
 executable(
   'test_game',
   'src/game/main.cpp',
-  'src/platform/linux/main_linux.cpp',
   dependencies: [raylib_dep],
 )
